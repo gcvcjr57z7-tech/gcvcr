@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f6fd">
+  <meta name="description" content="モンストの目標ランクまでに必要な経験値・毎日の周回数・所要時間を計算。ベル、学びスポット、学びの実、ゼーレの倍率を比較できます。">
+  <title>モンスト ランクプランナー</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./app-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ランクプランナー">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4l-2 3Zm4 4a3 3 0 0 0 6 0M12 2v2"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M7 3v4m10-4v4M4 10h16m-13 4h3m4 0h3"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 0c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .6-1.5 1-1.5 2m0 3h.01"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="ランクプランナー ホーム">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><svg class="icon"><use href="#i-arrow"/></svg></span>
+      <span>RANK<span class="brand-light"> / PLANNER</span></span>
+    </a>
+    <div class="header-actions">
+      <span id="save-status" class="save-status"><span class="status-dot"></span><span>自動保存</span></span>
+      <button id="help-button" class="help-button" type="button"><svg class="icon"><use href="#i-help"/></svg><span>使い方</span></button>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <div class="page-heading">
+      <div><div class="eyebrow"><span></span> MONSTER STRIKE</div><h1>モンスト <span>ランクプランナー</span></h1><p>目標までの道のりを、毎日のペースに。</p></div>
+    </div>
+
+    <div class="workspace">
+      <aside class="controls" aria-label="計算条件">
+        <section class="card goal-card" aria-labelledby="goal-heading">
+          <div class="card-heading"><h2 id="goal-heading"><span class="step-number">01</span>目標を設定</h2><button type="button" id="demo-button" class="text-button">サンプルで試す<svg class="icon"><use href="#i-arrow"/></svg></button></div>
+          <div class="input-mode" role="group" aria-label="現在の状態の入力方法">
+            <button type="button" data-mode="rank" class="active" aria-pressed="true">現在ランクから</button>
+            <button type="button" data-mode="experience" aria-pressed="false">累計経験値から</button>
+          </div>
+          <details id="screenshot-import" class="screenshot-import">
+            <summary>スクショから経験値を読み取る</summary>
+            <div class="ocr-content">
+              <p>ストライカー情報のスクショやストライカーカードを選べます。「累計獲得経験値」の文字と、その右側の数字が両方写るようにしてください。</p>
+              <label class="ocr-file-label" for="screenshot-file">スクショを選ぶ</label>
+              <input id="screenshot-file" class="ocr-file" type="file" accept="image/*" aria-label="経験値のスクショを選ぶ">
+              <p class="ocr-privacy">画像は端末内で処理し、サーバーに送信・保存しません。</p>
+              <p id="ocr-status" role="status" aria-live="polite">JPEG・PNG推奨／20MBまで</p>
+              <progress id="ocr-progress" max="100" aria-label="スクショの読み取り進捗" hidden></progress>
+              <div id="ocr-image-area" hidden><img id="ocr-preview" alt="選んだスクショの確認用画像"></div>
+              <div id="ocr-review" hidden>
+                <p>読み取った候補を選び、元の画像と見比べてください。数値は修正できます。</p>
+                <div id="ocr-candidates" class="ocr-candidates" role="group" aria-label="経験値の候補"></div>
+                <div class="field"><label for="ocr-value">反映する現在の累計経験値</label><input id="ocr-value" type="text" inputmode="numeric" maxlength="24" autocomplete="off" placeholder="累計経験値を確認・修正"></div>
+                <div class="field calendar-ocr-date"><label for="ocr-record-date">カレンダーに記録する日付</label><input id="ocr-record-date" type="date" min="2000-01-01"><p>通常は今日。過去のスクショは日付を変更できます。</p></div>
+                <button id="ocr-apply" class="ocr-apply" type="button" disabled>この経験値を反映する</button>
+              </div>
+              <button id="ocr-cancel" class="ocr-cancel" type="button" hidden>取り消す</button>
+            </div>
+          </details>
+          <a href="#calendar-title" class="calendar-jump">自分の経験値カレンダーを見る</a>
+          <div id="rank-fields" class="rank-fields">
+            <div class="field"><label for="current-rank">現在のランク</label><div class="rank-input"><span>RANK</span><input id="current-rank" inputmode="numeric" type="text" autocomplete="off" placeholder="例：1,500" maxlength="6" aria-describedby="rank-hint"></div></div>
+            <svg class="icon between-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+            <div class="field"><label for="target-rank">目標ランク</label><div class="rank-input goal-input"><span>RANK</span><input id="target-rank" inputmode="numeric" type="text" autocomplete="off" placeholder="例：2,000" maxlength="6"></div></div>
+          </div>
+          <div id="experience-fields" class="field experience-field" hidden><label for="current-experience">現在の累計経験値 <span class="unit-label">EXP</span></label><input id="current-experience" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1,256,696,670" maxlength="24"><div class="field-caption" id="derived-rank">累計経験値から現在のランクを計算します。</div></div>
+          <p id="rank-hint" class="field-caption">ランク入力時は、そのランクに到達した時点の経験値で計算。</p>
+          <div class="field target-experience-field"><label for="target-experience">目標累計経験値 <span class="unit-label">EXP</span></label><input id="target-experience" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3,500,000,000" maxlength="24" aria-describedby="target-experience-hint"><p id="target-experience-hint" class="field-caption">目標ランクと累計経験値のどちらからでも指定できます。</p></div>
+          <div class="divider"></div>
+          <div class="field date-field"><label for="target-date">目標日<span id="days-badge" class="soft-badge">今日を含む — 日</span></label><input id="target-date" type="date" max="2100-12-31"></div>
+          <div class="date-shortcuts" role="group" aria-label="目標日の簡単設定"><button type="button" data-days="7">1週間</button><button type="button" data-days="30">30日</button><button type="button" data-days="90">90日</button></div>
+          <p id="input-error" class="error-message" role="status" hidden></p>
+          <p id="estimate-note" class="estimate-note" hidden>ランク3001以上は、1ランクあたり51,970,572の経験値として試算しています。</p>
+          <button id="clear-button" type="button" class="clear-button">入力をクリア</button>
+        </section>
+
+        <details class="card conditions-card" id="conditions-panel" open>
+          <summary class="card-heading"><h2 id="conditions-heading"><span class="step-number">02</span>周回条件</h2><span class="conditions-tag"><span class="mini-tag">ノマクエ</span><svg class="icon"><use href="#i-chevron"/></svg></span></summary>
+          <div class="field"><label for="quest">周回クエスト</label><select id="quest"><option value="60000">要塞シリーズ · 60,000 EXP</option><option value="custom">基礎経験値を指定</option></select></div>
+          <div class="field custom-experience" id="custom-base-field" hidden><label for="base-experience">1周の基礎経験値</label><input id="base-experience" type="text" inputmode="numeric" value="60000" autocomplete="off"></div>
+          <div class="settings-grid">
+            <div class="field"><label for="learning">学びの実</label><select id="learning"><option value="1.65">EL · 1.65倍</option><option value="1.6">L · 1.6倍</option><option value="1">なし</option></select></div>
+            <div class="field"><label for="luck-bonus">運極ボーナス</label><select id="luck-bonus"><option value="1.05">Lv.5 · 1.05倍</option><option value="1.04">Lv.4 · 1.04倍</option><option value="1.03">Lv.3 · 1.03倍</option><option value="1.02">Lv.2 · 1.02倍</option><option value="1.01">Lv.1 · 1.01倍</option><option value="1">なし</option></select></div>
+          </div>
+          <label class="toggle-row" for="ability"><span><strong>経験値アップアビリティ</strong><small>ゼーレのラックに応じた倍率</small></span><input type="checkbox" id="ability" checked><span class="switch" aria-hidden="true"></span></label>
+          <div class="ability-settings"><label for="zele-luck">ゼーレのラック</label><select id="zele-luck" aria-describedby="zele-note"></select><span id="ability-factor" class="factor-badge">×1.5</span></div>
+          <p id="zele-note" class="field-caption" hidden>ラック1〜98の倍率は概算です。誤差が出る場合があります。</p>
+          <label class="toggle-row host-toggle" for="monpass"><span><strong>モンパス会員のマルチホスト</strong><small>獲得経験値 ×1.05</small></span><input type="checkbox" id="monpass"><span class="switch" aria-hidden="true"></span></label>
+          <div class="speed-field"><div><label for="runs-per-hour">1時間あたりの周回数</label><p id="seconds-per-run">1周あたり 約51.4秒</p></div><div class="number-with-unit"><input id="runs-per-hour" type="text" inputmode="numeric" value="70" autocomplete="off" maxlength="5"><span>周 / h</span></div></div>
+          <p id="settings-error" class="error-message" role="status" hidden></p>
+        </details>
+        <p class="local-note"><svg class="icon"><use href="#i-check"/></svg>入力内容はこのブラウザに自動保存されます。</p>
+      </aside>
+
+      <div class="results" aria-label="計算結果">
+        <section class="overview-card" aria-labelledby="overview-title">
+          <div class="overview-heading"><h2 id="overview-title"><svg class="icon"><use href="#i-flag"/></svg>目標までの必要経験値</h2><button id="overview-image-save" class="overview-image-save" type="button">画像を保存</button></div>
+          <div class="rank-journey"><div><span class="small-label">現在のランク</span><strong id="result-current">—</strong></div><div class="journey-line"><span></span><svg class="icon"><use href="#i-arrow"/></svg></div><div class="journey-target"><span class="small-label">目標ランク</span><strong id="result-target">—</strong></div></div>
+          <div class="remaining-experience"><span class="small-label">目標までの必要経験値</span><div><strong id="required-experience">—</strong><span class="exp-unit">EXP</span></div><span id="result-message" class="result-message">現在のランクと目標ランクを入力してください。</span></div>
+          <dl class="target-total-row">
+            <dt>目標までの残り周回数</dt>
+            <dd class="remaining-runs-value">
+              <span id="remaining-runs">— 周</span>
+              <small id="remaining-runs-method" class="remaining-runs-method"></small>
+            </dd>
+          </dl>
+          <dl class="target-total-row"><dt>目標累計経験値</dt><dd id="note-target-experience">— EXP</dd></dl>
+          <div class="goal-progress">
+            <div class="progress-heading"><span id="progress-title">目標への到達度</span><div><strong id="progress-level">—</strong><span> / 10</span><span id="progress-percent">—%</span></div></div>
+            <div id="progress-meter" class="progress-meter" role="meter" aria-labelledby="progress-title" aria-describedby="progress-description" aria-valuemin="1" aria-valuemax="10" aria-valuenow="1" aria-valuetext="現在と目標を入力してください"><span data-level="1" aria-hidden="true"></span><span data-level="2" aria-hidden="true"></span><span data-level="3" aria-hidden="true"></span><span data-level="4" aria-hidden="true"></span><span data-level="5" aria-hidden="true"></span><span data-level="6" aria-hidden="true"></span><span data-level="7" aria-hidden="true"></span><span data-level="8" aria-hidden="true"></span><span data-level="9" aria-hidden="true"></span><span data-level="10" aria-hidden="true"></span></div>
+            <div class="progress-scale" aria-hidden="true"><span>1</span><span>10 · 目標達成</span></div>
+            <p id="progress-description">現在と目標を入力すると、累計経験値の割合から表示します。</p>
+          </div>
+          <div class="overview-bottom"><div><span><svg class="icon"><use href="#i-calendar"/></svg>残り日数</span><strong><span id="days-left">—</span><small id="overview-target-date"></small></strong></div><div><span>1日の目標経験値</span><strong><span id="daily-experience">—</span><small>EXP</small></strong></div></div>
+          <p id="overview-today"></p>
+        </section>
+
+        <section class="pace-card" aria-labelledby="pace-title">
+          <div class="pace-main"><div class="pace-title-row"><h2 id="pace-title"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>今日の目安</h2><span id="selected-method-name">ベル＋学びスポット 1.75倍</span></div><div class="daily-runs"><strong id="selected-daily-runs">—</strong><span>周 / 日</span></div><p id="pace-message">下の表で、あなたの周回方法を選べます。</p></div>
+          <div class="pace-time"><span><svg class="icon"><use href="#i-clock"/></svg>1日の周回時間</span><strong id="selected-daily-time">—<small>時間</small></strong><span id="selected-total-time">目標まで — 時間</span></div>
+        </section>
+
+        <section class="card bell-card" aria-labelledby="bell-heading">
+          <div class="bell-heading"><h2 id="bell-heading"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>ベルの使用目安</h2><span class="soft-badge">1ベルの周回数で計算</span></div>
+          <p id="bell-method" class="bell-method">ベル＋学びスポット 1.75倍で計算</p>
+          <dl class="bell-stats"><div id="bell-capacity-stat"><dt><label for="runs-per-bell">1ベルでできる周回数</label></dt><dd><input id="runs-per-bell" type="text" inputmode="numeric" autocomplete="off" maxlength="6" value="135" aria-describedby="bell-capacity-help" aria-errormessage="bell-input-error"><span>周</span></dd></div><div><dt>目標までのベル消費数</dt><dd><strong id="target-bells">—</strong><span>個</span></dd></div></dl>
+          <p id="bell-input-error" class="error-message" role="status" hidden></p>
+          <p id="bell-capacity-help" class="bell-capacity-help">100〜200周を目安に、実測した周回数を入力してください。「1時間あたりの周回数」とは別の設定です。</p>
+          <div class="bell-stock" aria-labelledby="bell-stock-heading">
+            <h3 id="bell-stock-heading">所持ベルでどこまで上がる？</h3>
+            <div class="field bell-stock-input"><label for="owned-bells">現在のベル所持数</label><div class="bell-stock-input-line"><input id="owned-bells" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="例：10" aria-describedby="bell-stock-message" aria-errormessage="bell-stock-error"><span>個</span></div></div>
+            <p id="bell-stock-error" class="error-message" role="status" hidden></p>
+            <div class="bell-stock-result"><div><span>ベルを使い切ったときのランク</span><strong id="bell-stock-rank">—</strong><small id="bell-stock-rank-note">到達ランクの目安</small></div><dl><div><dt>到達累計経験値</dt><dd id="bell-stock-experience">— EXP</dd></div><div><dt>獲得できる経験値</dt><dd id="bell-stock-gained">— EXP</dd></div></dl></div>
+            <p id="bell-stock-message" class="bell-stock-message" role="status">現在のベル所持数を入力してください。</p>
+            <p class="bell-stock-note">上で選択した周回方法と1ベルの周回数で試算します。ランク3,001以上は推定、表示上限は9,999です。中断や倍率の変化などで実際の結果は変わります。</p>
+          </div>
+          <div class="bell-foot"><p>ベル消費数＝必要周回数÷1ベルの周回数（切り上げ）。中断などで使い切れない場合は追加で消費します。</p></div>
+        </section>
+
+        <section class="card comparison-card" aria-labelledby="comparison-heading">
+          <div class="comparison-heading"><div><div class="eyebrow small">FIND YOUR PACE</div><h2 id="comparison-heading">周回方法を比べる</h2><p>条件を選ぶと「今日の目安」に反映されます。</p></div><span class="comparison-count">12<span>通り</span></span></div>
+          <div class="formula-block"><span class="formula-label">基本の計算式</span><p id="formula">60,000 × 1.05 × 1.65 × 1.5</p><span id="formula-caption">基礎経験値 × 運極ボーナス × 学びの実 × 経験値アビ</span></div>
+          <table class="methods-table"><caption class="sr-only">周回方法ごとの獲得経験値、必要な周回数と時間の比較</caption><thead><tr><th scope="col">周回方法</th><th scope="col">1周の経験値</th><th scope="col">1日あたり</th><th scope="col">目標まで</th></tr></thead><tbody id="method-rows"></tbody></table>
+          <div class="table-footnote"><span>周回数は切り上げ、時間は0.1時間単位で切り上げます。</span><button id="copy-button" type="button" disabled><svg class="icon"><use href="#i-copy"/></svg>結果をコピー</button></div>
+        </section>
+        <details class="calculation-notes"><summary>計算について<svg class="icon"><use href="#i-chevron"/></svg></summary><div><ul><li>現在のランクから計算する場合、そのランクに到達した時点の累計経験値を使います。ランク途中の経験値も反映するには「累計経験値から」を選んでください。</li><li>累計経験値は、ゲーム内の「その他 → ストライカー情報」で確認できます。</li><li>残り日数は日本時間で今日と目標日を含めます。毎日同じ条件で周回する前提です。ベル・キャンペーンの開催時間や休憩時間は含みません。</li><li>ベルの消費数は「必要周回数 ÷ 1ベルの周回数」の切り上げです。1ベルの周回数は100〜200周を目安に、実測値を個別に設定してください。「1時間あたりの周回数」は所要時間の計算専用で、ベルの消費数には影響しません。中断や期限切れによる追加消費は含みません。<a href="https://www.monster-strike.com/news/20251106_2.html" target="_blank" rel="noopener noreferrer">公式のベル仕様</a></li><li>ベルは3倍、経験値2倍のキャンペーンは2倍として計算します。両方を重ねて掛ける計算はしません。</li><li>ランク別経験値とゼーレの倍率は、<a href="https://ishikoro1994.github.io/monsuto_rank_tool/" target="_blank" rel="noopener noreferrer">参考ツール</a>のデータを使用しています（2026年10月25日確認）。ゼーレのラック1〜98は概算です。</li><li><a href="https://www.monster-strike.com/news/20261008_3.html" target="_blank" rel="noopener noreferrer">Ver.33.0のランク上限は3000</a>です。ランク3001以上は、1ランクにつき51,970,572の経験値を加算した試算です。</li><li>ゲーム内の計算・端数処理により差が生じる場合があります。本ツールは非公式です。</li></ul><dl><div><dt>現在の累計経験値</dt><dd id="note-current-experience">—</dd></div></dl></div></details>
+      </div>
+    </div>
+    <section class="personal-calendar card" aria-labelledby="calendar-title">
+      <div class="calendar-header"><div><p class="calendar-eyebrow">MY EXPERIENCE LOG</p><h2 id="calendar-title">自分だけの経験値カレンダー</h2><p>スクショの経験値を反映すると、その日付に自動で記録します。</p></div><button id="calendar-today" type="button" class="calendar-primary">今日を記録・編集</button></div>
+      <p class="calendar-privacy">記録はこのブラウザ内だけに保存され、他の利用者には公開されません。別端末への自動同期はありません。ブラウザのデータを消す前にバックアップしてください。</p>
+      <div class="calendar-toolbar"><div class="calendar-navigation"><button id="calendar-prev" type="button" aria-label="前の月">前月</button><h3 id="calendar-month-title"></h3><button id="calendar-next" type="button" aria-label="次の月">翌月</button></div><button id="calendar-this-month" type="button">今月</button></div>
+      <div class="calendar-export-row"><button id="calendar-image-save" type="button">カレンダーを画像保存</button><span>表示中の月を、目標・全日分の記録つきでPNG画像にします。</span></div>
+      <div class="calendar-goal" aria-label="目標達成に必要な経験値"><div class="calendar-goal-stats"><div><span>目標のための1日の獲得経験値</span><strong id="calendar-goal-daily">— EXP</strong></div><div><span>目標の累計獲得経験値</span><strong id="calendar-goal-total">— EXP</strong><span id="calendar-goal-rank" class="calendar-goal-rank">目標ランク：—</span><span id="calendar-goal-date" class="calendar-goal-date">目標日：—</span></div></div><p id="calendar-goal-description">上の計算欄で目標を設定してください。</p></div>
+      <div class="calendar-summary"><div><span>今月の獲得経験値</span><strong id="calendar-total">0 EXP</strong></div><p id="calendar-count"></p></div>
+      <p class="calendar-scroll-hint">日別の枠は横にスクロールできます。</p>
+      <div class="calendar-table-scroll" role="region" aria-label="ランク・獲得経験値・累計経験値のカレンダー" tabindex="0">
+      <div class="calendar-weekdays" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+      <div id="calendar-grid" class="calendar-grid" role="group" aria-label="日別の経験値記録"></div>
+      </div>
+      <p class="calendar-note">各日の枠は、上段にランク、中段に1日の獲得経験値、下段に累計経験値を表示します。スクショの累計経験値からランクを算出します。日付を押すと記録を確認・編集できます。最初の記録や前日分がない日は、1日の獲得経験値を手入力できます。</p>
+      <p id="calendar-status" class="calendar-status" role="status" aria-live="polite"></p><button id="calendar-undo" type="button" hidden>削除を戻す</button>
+      <details class="calendar-backup"><summary>バックアップ・別端末へ移す</summary><p>記録をファイルに保存できます。取り込み先のブラウザ内に復元されます。</p><div class="calendar-backup-actions"><button id="calendar-export" type="button">バックアップを保存</button><label for="calendar-import-file" class="calendar-import-label">バックアップを選ぶ</label><input id="calendar-import-file" type="file" accept=".json,application/json" class="ocr-file" aria-label="カレンダーのバックアップを選ぶ"></div><p id="calendar-backup-status" role="status"></p><button id="calendar-import-confirm" type="button" hidden>この内容で取り込む</button></details>
+      <div class="calendar-clear-area"><button id="calendar-clear-all" type="button" disabled>カレンダーの記録をすべて削除する</button><button id="calendar-clear-undo" type="button" hidden>全削除を戻す</button></div>
+    </section>
+    <footer class="site-footer"><span class="footer-brand">RANK / PLANNER</span><span>次のランクも、あなたのペースで。</span></footer>
+  </main>
+
+  <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-top"><span class="eyebrow">HOW TO USE</span><button type="button" id="close-help" aria-label="使い方を閉じる"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="help-title">3ステップで、周回計画。</h2><ol><li><strong>現在と目標のランクを入力</strong><p>「累計経験値から」を選ぶと、現在と目標の累計経験値を直接入力して計算できます。</p></li><li><strong>目標日と周回条件を設定</strong><p>学びの実・運極ボーナス・ゼーレ・1時間の周回数を自分の環境に合わせます。</p></li><li><strong>周回方法を選ぶ</strong><p>比較表で条件を選ぶと、1日に必要な周回数と時間が表示されます。ベル欄では、実測した1個あたりの周回数を設定できます。</p></li></ol><p class="dialog-note">入力内容はこのブラウザに自動保存。次に開いたときも続きから使えます。</p><details class="install-help">
+    <summary>iPhoneのホーム画面に追加する</summary>
+    <p>Safariでこのページを開き、「共有」→「ホーム画面に追加」を選びます。「ウェブアプリとして開く」をオンにして「追加」を押してください。</p>
+    <p>以前のカレンダー記録がアプリで表示されない場合は、元のブラウザでバックアップを保存して、アプリ側で取り込めます。</p>
+  </details><button id="start-button" type="button" class="primary-button">計画を立てる<svg class="icon"><use href="#i-arrow"/></svg></button></dialog>
+  <dialog id="calendar-entry-dialog" class="calendar-dialog" aria-labelledby="calendar-entry-title"><div class="calendar-dialog-top"><h2 id="calendar-entry-title">経験値を記録・編集</h2><button id="calendar-close" type="button" aria-label="記録画面を閉じる">閉じる</button></div><p id="calendar-entry-info"></p><form id="calendar-entry-form"><div class="field"><label for="calendar-entry-date">記録日</label><input id="calendar-entry-date" type="date" min="2000-01-01" required></div><div class="field"><label for="calendar-entry-total">この日の累計経験値（EXP）</label><input id="calendar-entry-total" type="text" inputmode="numeric" maxlength="24" required placeholder="例：1,256,699,000"></div><div class="field"><label for="calendar-entry-gain">1日の獲得経験値（任意・EXP）</label><input id="calendar-entry-gain" type="text" inputmode="numeric" maxlength="24" placeholder="空欄なら前日の累計経験値との差を計算"><p>入力した場合は、この値を優先します。自動計算に戻す場合は空欄にしてください。</p></div><p id="calendar-entry-error" role="status"></p><div class="calendar-dialog-actions"><button type="submit" class="calendar-primary">記録を保存</button><button id="calendar-delete" type="button" hidden>この日の記録を削除</button></div></form></dialog>
+  <dialog id="overview-image-dialog" class="calendar-image-dialog overview-image-dialog" aria-labelledby="overview-image-title">
+    <div class="calendar-dialog-top">
+      <h2 id="overview-image-title">目標までの計算結果を保存</h2>
+      <button id="overview-image-close" type="button">閉じる</button>
+    </div>
+    <p>スマホでは、画像の長押しでも保存できます。</p>
+    <div class="calendar-image-actions"><a id="overview-image-download">画像をダウンロード</a></div>
+    <img id="overview-image-preview" alt="目標までの計算結果の画像">
+  </dialog>
+  <dialog id="calendar-image-dialog" class="calendar-image-dialog" aria-labelledby="calendar-image-title"><div class="calendar-dialog-top"><h2 id="calendar-image-title">カレンダー画像を保存</h2><button id="calendar-image-close" type="button" aria-label="画像保存を閉じる">閉じる</button></div><p>表示中の月の全日分を画像にしました。スマホでは、画像の長押しでも保存できます。</p><div class="calendar-image-actions"><a id="calendar-image-download">画像をダウンロード</a></div><p class="calendar-image-hint">画像は「画像をダウンロード」または画像の長押しで保存できます。</p><img id="calendar-image-preview" alt="経験値カレンダー画像"></dialog>
+  <dialog id="calendar-clear-dialog" class="calendar-dialog" aria-labelledby="calendar-clear-title" aria-describedby="calendar-clear-count calendar-clear-explanation"><h2 id="calendar-clear-title">カレンダー記録をすべて削除しますか？</h2><p id="calendar-clear-count"></p><p id="calendar-clear-explanation">残したい記録がある場合は、先にバックアップを保存してください。目標や計算条件は残ります。削除後、このページを開いている間は「全削除を戻す」で復元できます。</p><p id="calendar-clear-error" role="status"></p><div class="calendar-dialog-actions"><button id="calendar-clear-cancel" type="button" autofocus>キャンセル</button><button id="calendar-clear-confirm" class="calendar-danger" type="button">すべて削除する</button></div></dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
