@@ -1,5 +1,5 @@
 import { drawCalendarImage } from './calendar-image.mjs';
-import { todayInJapan, integerInput, inclusiveDays, rankForExperience, DATA_MAX_RANK } from './calc.mjs';
+import { todayInJapan, integerInput, inclusiveDays, dateAfterDays, rankForExperience, DATA_MAX_RANK } from './calc.mjs';
 import { CALENDAR_KEY,normalizeRecords,putRecord,recordGain,parseOptionalGain,monthDates,goalDateLabel } from './calendar-data.mjs';
 const $=id=>document.getElementById(id);
 const format=value=>new Intl.NumberFormat('ja-JP').format(value);
@@ -14,6 +14,17 @@ export function setupCalendar(getCurrentExperience) {
     records=next;render();
   }
   function render() {
+    const today=todayInJapan();
+    const baseExperience=getCurrentExperience();
+    // A day already entered takes precedence over the plan and starts the forecast tomorrow.
+    const start=records.some(record=>record.date===today)?dateAfterDays(today,1):today;
+    const planDays=inclusiveDays(start,currentGoal.date);
+    const hasPlan=baseExperience!=null && currentGoal.target!=null && planDays>0;
+    const lastMonth=hasPlan?currentGoal.date.slice(0,7):today.slice(0,7);
+    if(month>lastMonth)month=lastMonth;
+    const remaining=hasPlan?Math.max(0,currentGoal.target-baseExperience):0;
+    const daily=hasPlan?Math.floor(remaining/planDays):0;
+    const extraDays=hasPlan?remaining%planDays:0;
     $('calendar-month-title').textContent=`${Number(month.slice(0,4))}年${Number(month.slice(5))}月`;
     const grid=$('calendar-grid');grid.replaceChildren();
     const dates=monthDates(month);
@@ -26,25 +37,30 @@ export function setupCalendar(getCurrentExperience) {
       const button=document.createElement('button');button.type='button';button.className='calendar-day';
       button.dataset.date=date;
       const day=document.createElement('span');day.className='calendar-date';day.textContent=String(Number(date.slice(-2)));button.append(day);
-      if(date===todayInJapan()) {button.classList.add('is-today');button.setAttribute('aria-current','date');}
-      const rank=record ? rankForExperience(record.cumulative) : null;
+      if(date===today) {button.classList.add('is-today');button.setAttribute('aria-current','date');}
+      const planDay=hasPlan && date>=start && date<=currentGoal.date?inclusiveDays(start,date):0;
+      const forecast=!record && planDay>0;
+      const cumulative=forecast?baseExperience+daily*planDay+Math.min(planDay,extraDays):record?.cumulative??null;
+      const dailyExperience=forecast?daily+Number(planDay<=extraDays):gain.daily;
+      const rank=cumulative===null?null:rankForExperience(cumulative);
       const rows=[
         {kind:'rank',label:rank>DATA_MAX_RANK?'ランク（推定）':'ランク',value:rank===null?'—':format(rank)},
-        {kind:'daily',label:'1日の獲得 EXP',value:gain.daily===null?'—':`+${format(gain.daily)}`},
-        {kind:'cumulative',label:'累計 EXP',value:record?format(record.cumulative):'—'},
+        {kind:'daily',label:'1日の獲得 EXP',value:dailyExperience===null?'—':`+${format(dailyExperience)}`},
+        {kind:'cumulative',label:'累計 EXP',value:cumulative===null?'—':format(cumulative)},
       ];
       for(const row of rows) {
         const area=document.createElement('span');area.className=`calendar-day-part calendar-day-${row.kind}`;
         const label=document.createElement('span');label.className='calendar-part-label';label.textContent=row.label;
         const value=document.createElement('strong');value.textContent=row.value;
+        if(forecast)value.style.color='#a3a3a3';
         area.append(label,value);button.append(area);
       }
       if(record) {
         button.classList.add('has-record');
         if(gain.daily!==null) {total+=gain.daily;known++;}
       }
-      button.disabled=date>todayInJapan();
-      button.setAttribute('aria-label',`${date}${record?`、ランク ${format(rank)}${rank>DATA_MAX_RANK?"（推定）":""}、累計 ${format(record.cumulative)} EXP、${gain.daily===null?'1日の獲得経験値は未算出':`獲得 ${format(gain.daily)} EXP`}`:'、記録なし'}`);
+      button.disabled=date>today;
+      button.setAttribute('aria-label',`${date}${record?`、ランク ${format(rank)}${rank>DATA_MAX_RANK?"（推定）":""}、累計 ${format(record.cumulative)} EXP、${gain.daily===null?'1日の獲得経験値は未算出':`獲得 ${format(gain.daily)} EXP`}`:forecast?`、目標ペースの見込み、ランク ${format(rank)}、1日の獲得 ${format(dailyExperience)} EXP、累計 ${format(cumulative)} EXP`:'、記録なし'}`);
       button.addEventListener('click',()=>edit(date));grid.append(button);
     }
     $('calendar-total').textContent=`${format(total)} EXP`;
@@ -53,7 +69,8 @@ export function setupCalendar(getCurrentExperience) {
     $('calendar-clear-all').disabled=records.length===0;
     $('calendar-clear-undo').hidden=!bulkDeleted;
     $('calendar-clear-count').textContent=`このブラウザに保存した全期間・${format(records.length)}日分のカレンダー記録を削除します。`;
-    $('calendar-next').disabled=month>=todayInJapan().slice(0,7);
+    $('calendar-next').dataset.lastMonth=lastMonth;
+    $('calendar-next').disabled=month>=lastMonth;
   }
   function edit(date) {
     const record=records.find(item=>item.date===date);
@@ -145,7 +162,7 @@ export function setupCalendar(getCurrentExperience) {
       $('calendar-status').textContent='カレンダー記録の全削除を取り消しました。';
     }catch(error){$('calendar-status').textContent=`復元できませんでした：${error.message}`;}
   });
-  function shift(amount) {const date=new Date(month+'-01T12:00:00Z');date.setUTCMonth(date.getUTCMonth()+amount);const next=date.toISOString().slice(0,7);if(next<'2000-01'||next>todayInJapan().slice(0,7))return;month=next;render();}
+  function shift(amount) {const date=new Date(month+'-01T12:00:00Z');date.setUTCMonth(date.getUTCMonth()+amount);const next=date.toISOString().slice(0,7);if(next<'2000-01'||next>$('calendar-next').dataset.lastMonth)return;month=next;render();}
   $('calendar-prev').addEventListener('click',()=>shift(-1));$('calendar-next').addEventListener('click',()=>shift(1));
   $('calendar-this-month').addEventListener('click',()=>{month=todayInJapan().slice(0,7);render();});
   $('calendar-export').addEventListener('click',()=>{
@@ -190,7 +207,8 @@ export function setupCalendar(getCurrentExperience) {
       $('calendar-goal-total').textContent=target===null?'— EXP':`${format(target)} EXP`;
       $('calendar-goal-rank').textContent=rank===null?'目標ランク：—':`目標ランク：${format(rank)}${rank>DATA_MAX_RANK?'（推定）':''}`;
       $('calendar-goal-date').textContent=`目標日：${goalDateLabel(date)}`;
-      $('calendar-goal-description').textContent=daily===null?'上の計算欄で現在・目標の経験値と目標日を設定してください。':`現在の経験値から、今日を含む${format(days)}日間で目標に到達するための目安です。`;
+      $('calendar-goal-description').textContent=daily===null?'上の計算欄で現在・目標の経験値と目標日を設定してください。':`現在の経験値から、今日を含む${format(days)}日間で目標に到達するための目安です。未記録の日に薄い灰色で表示する数字は、目標日までの見込みです。`;
+      render();
     },
     recordScreenshot(experience,date=todayInJapan()) {
       try {
