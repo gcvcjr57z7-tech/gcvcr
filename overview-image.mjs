@@ -21,7 +21,7 @@ export function setupOverviewImage(showError, today) {
     button.disabled = true;
     const ids = [
       'result-current', 'result-target', 'required-experience', 'result-message',
-      'remaining-runs', 'remaining-runs-method', 'note-target-experience',
+      'note-target-experience',
       'progress-level', 'progress-percent', 'progress-description', 'days-left', 'overview-target-date', 'overview-today', 'daily-experience',
     ];
     const values = Object.fromEntries(ids.map(id => [id, get(id).textContent]));
@@ -48,7 +48,7 @@ export function setupOverviewImage(showError, today) {
 
 function drawOverviewImage(values) {
   const width = 640;
-  const height = 608;
+  const height = 529;
   const margin = 32;
   const right = width - margin;
   const pale = '#e0ebff';
@@ -93,30 +93,27 @@ function drawOverviewImage(values) {
   text(values['result-message'], margin, 206, 14, {color: pale});
 
   rule(238);
-  metric('目標までの残り周回数', values['remaining-runs'], 253);
-  text(values['remaining-runs-method'], right, 286, 15, {color: pale, align: 'right'});
-  rule(317);
-  metric('目標累計経験値', values['note-target-experience'], 333);
+  metric('目標累計経験値', values['note-target-experience'], 254);
 
-  rule(379);
-  metric('目標への到達度', `${values['progress-level']} / 10   ${values['progress-percent']}`, 394);
+  rule(300);
+  metric('目標への到達度', `${values['progress-level']} / 10   ${values['progress-percent']}`, 315);
   const barWidth = (right - margin - 9 * 5) / 10;
   for (let step = 1; step <= 10; step++) {
     ctx.fillStyle = step <= Number(values['progress-level']) ? '#fff' : '#ffffff38';
     ctx.beginPath();
-    ctx.roundRect(margin + (step - 1) * (barWidth + 5), 433, barWidth, 9, 4);
+    ctx.roundRect(margin + (step - 1) * (barWidth + 5), 354, barWidth, 9, 4);
     ctx.fill();
   }
-  text(values['progress-description'], margin, 453, 13, {color: pale});
+  text(values['progress-description'], margin, 374, 13, {color: pale});
 
-  rule(488);
-  text('残り日数', margin, 506, 16, {color: pale});
-  text(values['days-left'], margin, 531, 25, {weight: 650, maxWidth: 188});
+  rule(409);
+  text('残り日数', margin, 427, 16, {color: pale});
+  text(values['days-left'], margin, 452, 25, {weight: 650, maxWidth: 188});
   const dateX = margin + Math.min(ctx.measureText(values['days-left']).width, 188) + 2;
   const dateWidth = 274 - dateX;
-  text(values['overview-target-date'], dateWidth >= 128 ? dateX : margin, dateWidth >= 128 ? 540 : 562, 13, {color: pale});
-  text(values['overview-today'], right, 582, 13, {color: pale, align: 'right'});
-  text('1日の目標経験値', 284, 506, 16, {color: pale});
-  text(`${values['daily-experience']} EXP`, 284, 531, 25, {weight: 650, maxWidth: right - 284});
+  text(values['overview-target-date'], dateWidth >= 128 ? dateX : margin, dateWidth >= 128 ? 461 : 483, 13, {color: pale});
+  text(values['overview-today'], right, 503, 13, {color: pale, align: 'right'});
+  text('1日の目標経験値', 284, 427, 16, {color: pale});
+  text(`${values['daily-experience']} EXP`, 284, 452, 25, {weight: 650, maxWidth: right - 284});
   return canvas;
 }

@@ -174,10 +174,6 @@ function render() {
   });
   const selected = plans.find(plan => plan.method.id === state.method);
   const methodName = `${selected.method.name} ${selected.method.detail.replace('学び ', '')}`;
-  $('remaining-runs').textContent = `${format(required === 0 ? 0 : selected.totalRuns)} 周`;
-  $('remaining-runs-method').textContent = selected.perRun
-    ? `${methodName} · 1周 ${format(selected.perRun)} EXP`
-    : methodName;
   $('selected-method-name').textContent = methodName;
   $('selected-daily-runs').textContent = format(selected.dailyRuns);
   $('selected-daily-time').innerHTML = `${hours(selected.dailyHours)}<small>時間</small>`;
