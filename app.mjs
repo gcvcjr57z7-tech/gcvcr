@@ -1,5 +1,5 @@
 import { goalDateLabel } from './calendar-data.mjs';
-import { setupOverviewImage } from './overview-image.mjs';
+import { setupOverviewImage } from './overview-image.mjs?v=overview-2';
 import { setupCalendar } from './calendar.mjs';
 import { setupScreenshotImport } from './screenshot-import.mjs';
 import { ZELE_MULTIPLIERS } from './rank-data.mjs';
