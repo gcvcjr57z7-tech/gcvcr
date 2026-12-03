@@ -1,12 +1,12 @@
 const cachePrefix = 'monst-rank-planner-offline-';
-const cacheName = cachePrefix + 'v3';
+const cacheName = cachePrefix + 'v4';
 const scope = self.registration.scope;
 const home = new URL('index.html', scope).href;
 const files = [
   'index.html', 'style.css', 'manifest.webmanifest', 'favicon.svg',
   'app-icon-180.png', 'app-icon-192.png', 'app-icon-512.png',
-  'app.mjs?v=overview-2', 'calc.mjs', 'rank-data.mjs',
-  'calendar.mjs', 'calendar-data.mjs', 'calendar-image.mjs',
+  'app.mjs?v=auto-calendar', 'calc.mjs', 'rank-data.mjs',
+  'calendar.mjs?v=auto-calendar', 'calendar-data.mjs', 'calendar-image.mjs',
   'overview-image.mjs?v=overview-2', 'ocr-values.mjs', 'screenshot-import.mjs',
   'tesseract.min.js', 'worker.min.js', 'jpn.traineddata.gz', 'eng.traineddata.gz',
   'tesseract-core-lstm.wasm', 'tesseract-core-lstm.wasm.js',

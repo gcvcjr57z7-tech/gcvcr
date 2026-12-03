@@ -1,6 +1,6 @@
 import { goalDateLabel } from './calendar-data.mjs';
 import { setupOverviewImage } from './overview-image.mjs?v=overview-2';
-import { setupCalendar } from './calendar.mjs';
+import { setupCalendar } from './calendar.mjs?v=auto-calendar';
 import { setupScreenshotImport } from './screenshot-import.mjs';
 import { ZELE_MULTIPLIERS } from './rank-data.mjs';
 import { METHODS, DATA_MAX_RANK, MAX_INPUT_RANK, LAST_RANK_STEP, integerInput, experienceForRank, rankForExperience, todayInJapan, inclusiveDays, dateAfterDays, experiencePerRun, runPlan, bellPlan, resolveTarget, goalProgress, bellStockPlan } from './calc.mjs';
@@ -300,6 +300,24 @@ syncForm(); render(); setSaveStatus();
 
 personalCalendar = setupCalendar(() => getCurrent().experience);
 render();
+$('current-experience').addEventListener('change', () => {
+  if (state.mode !== 'experience') return;
+  const { experience } = getCurrent();
+  if (experience === null) return;
+  const recorded = personalCalendar.recordCurrentExperience(experience);
+  if (recorded) {
+    showToast('今日のカレンダーに記録しました');
+  } else {
+    showToast('カレンダーに記録できませんでした。カレンダーの案内を確認してください。', true);
+  }
+});
+$('current-experience').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) {
+    event.preventDefault();
+    event.currentTarget.blur();
+  }
+});
+
 setupScreenshotImport((experience, date) => {
   state.mode = 'experience';
   state.currentExperience = format(experience);
