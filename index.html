@@ -201,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
     </section>
     <section class="card" aria-labelledby="home-screen-title" style="margin-top: 24px; font-size: .9375rem; line-height: 1.7">
       <h2 id="home-screen-title" style="margin: 0 0 12px; font-size: 1.125rem">ホーム画面への追加方法</h2>
+      <p id="offline-status" role="status">オフラインで使うには、通信できる状態でこのページを開き、準備完了の表示を待ってください。</p>
       <h3 style="margin: 0; font-size: inherit">iPhone（Safari）</h3>
       <ol style="margin: 4px 0 12px; padding-left: 1.5em">
         <li>Safariでこのページを開き、「共有」をタップします。共有ボタンが見当たらないときは、ページメニューから「共有」を選びます。</li>
@@ -234,5 +235,16 @@ document.addEventListener('DOMContentLoaded', () => {
   <dialog id="calendar-image-dialog" class="calendar-image-dialog" aria-labelledby="calendar-image-title"><div class="calendar-dialog-top"><h2 id="calendar-image-title">カレンダー画像を保存</h2><button id="calendar-image-close" type="button" aria-label="画像保存を閉じる">閉じる</button></div><p>表示中の月の全日分を画像にしました。スマホでは、画像の長押しでも保存できます。</p><div class="calendar-image-actions"><a id="calendar-image-download">画像をダウンロード</a></div><p class="calendar-image-hint">画像は「画像をダウンロード」または画像の長押しで保存できます。</p><img id="calendar-image-preview" alt="経験値カレンダー画像"></dialog>
   <dialog id="calendar-clear-dialog" class="calendar-dialog" aria-labelledby="calendar-clear-title" aria-describedby="calendar-clear-count calendar-clear-explanation"><h2 id="calendar-clear-title">カレンダー記録をすべて削除しますか？</h2><p id="calendar-clear-count"></p><p id="calendar-clear-explanation">残したい記録がある場合は、先にバックアップを保存してください。目標や計算条件は残ります。削除後、このページを開いている間は「全削除を戻す」で復元できます。</p><p id="calendar-clear-error" role="status"></p><div class="calendar-dialog-actions"><button id="calendar-clear-cancel" type="button" autofocus>キャンセル</button><button id="calendar-clear-confirm" class="calendar-danger" type="button">すべて削除する</button></div></dialog>
   <div id="toast" class="toast" role="status" hidden></div>
+  <script>
+    if ('serviceWorker' in navigator) {
+      const status = document.getElementById('offline-status');
+      navigator.serviceWorker.register('./sw.js').then(() => navigator.serviceWorker.ready)
+        .then(() => {
+          status.textContent = 'オフラインで使う準備ができました。通信がなくてもこのページを開けます。';
+        }).catch(() => {
+          status.textContent = 'オフラインの準備ができませんでした。通信できる状態でページを開き直してください。';
+        });
+    }
+  </script>
 </body>
 </html>
