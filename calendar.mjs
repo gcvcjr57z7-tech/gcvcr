@@ -210,9 +210,9 @@ export function setupCalendar(getCurrentExperience) {
       $('calendar-goal-description').textContent=daily===null?'上の計算欄で現在・目標の経験値と目標日を設定してください。':`現在の経験値から、今日を含む${format(days)}日間で目標に到達するための目安です。未記録の日に薄い灰色で表示する数字は、目標日までの見込みです。`;
       render();
     },
-    recordCurrentExperience(experience) {
-      const date=todayInJapan();
+    recordCurrentExperience(experience,date=todayInJapan()) {
       try {
+        if(inclusiveDays(date,date)!==1||date>todayInJapan())throw new Error('記録日は今日以前の日付を選んでください。');
         const old=records.find(item=>item.date===date);
         if(old?.cumulative!==experience) {
           persist(putRecord(records,{date,cumulative:experience,gainOverride:old?.gainOverride??null,source:'manual',importedAt:null}));

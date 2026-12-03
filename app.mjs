@@ -1,6 +1,6 @@
 import { goalDateLabel } from './calendar-data.mjs';
 import { setupOverviewImage } from './overview-image.mjs?v=overview-2';
-import { setupCalendar } from './calendar.mjs?v=auto-calendar';
+import { setupCalendar } from './calendar.mjs?v=calendar-record-date';
 import { setupScreenshotImport } from './screenshot-import.mjs';
 import { ZELE_MULTIPLIERS } from './rank-data.mjs';
 import { METHODS, DATA_MAX_RANK, MAX_INPUT_RANK, LAST_RANK_STEP, integerInput, experienceForRank, rankForExperience, todayInJapan, inclusiveDays, dateAfterDays, experiencePerRun, runPlan, bellPlan, resolveTarget, goalProgress, bellStockPlan } from './calc.mjs';
@@ -300,13 +300,28 @@ syncForm(); render(); setSaveStatus();
 
 personalCalendar = setupCalendar(() => getCurrent().experience);
 render();
+const experienceRecordMode = $('current-experience-record-mode');
+const experienceRecordDate = $('current-experience-record-date');
+experienceRecordMode.addEventListener('change', () => {
+  $('current-experience-date-field').hidden = experienceRecordMode.value !== 'date';
+  experienceRecordDate.max = todayInJapan();
+  if (!experienceRecordDate.value) experienceRecordDate.value = experienceRecordDate.max;
+});
+
 $('current-experience').addEventListener('change', () => {
   if (state.mode !== 'experience') return;
   const { experience } = getCurrent();
   if (experience === null) return;
-  const recorded = personalCalendar.recordCurrentExperience(experience);
+  if (experienceRecordMode.value === 'none') return;
+  const today = todayInJapan();
+  const date = experienceRecordMode.value === 'date' ? experienceRecordDate.value : today;
+  if (inclusiveDays(date, today) === null || date > today) {
+    showToast('カレンダーに記録する日付は今日以前の日付を選んでください。', true);
+    return;
+  }
+  const recorded = personalCalendar.recordCurrentExperience(experience, date);
   if (recorded) {
-    showToast('今日のカレンダーに記録しました');
+    showToast(`${goalDateLabel(date)}のカレンダーに記録しました`);
   } else {
     showToast('カレンダーに記録できませんでした。カレンダーの案内を確認してください。', true);
   }

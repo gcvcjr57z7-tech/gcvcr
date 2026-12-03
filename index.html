@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ランクプランナー">
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.mjs?v=auto-calendar"></script>
+  <script type="module" src="./app.mjs?v=calendar-record-date"></script>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const b = document.createElement('button');
@@ -106,7 +106,18 @@ document.addEventListener('DOMContentLoaded', () => {
             <svg class="icon between-arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
             <div class="field"><label for="target-rank">目標ランク</label><div class="rank-input goal-input"><span>RANK</span><input id="target-rank" inputmode="numeric" type="text" autocomplete="off" placeholder="例：2,000" maxlength="6"></div></div>
           </div>
-          <div id="experience-fields" class="field experience-field" hidden><label for="current-experience">現在の累計経験値 <span class="unit-label">EXP</span></label><input id="current-experience" aria-describedby="current-experience-calendar-note" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1,256,696,670" maxlength="24"><div class="field-caption" id="derived-rank">累計経験値から現在のランクを計算します。</div><div class="field-caption" id="current-experience-calendar-note">入力を確定すると、今日のカレンダーに自動で記録します。</div></div>
+          <div id="experience-fields" class="field experience-field" hidden>
+            <label for="current-experience-record-mode">カレンダーへの記録</label>
+            <select id="current-experience-record-mode" style="margin-bottom:12px">
+              <option value="today">今日に記録</option>
+              <option value="date">日付を選んで記録</option>
+              <option value="none">記録しない</option>
+            </select>
+            <div id="current-experience-date-field" class="field" style="margin-bottom:12px" hidden>
+              <label for="current-experience-record-date">カレンダーに記録する日付</label>
+              <input id="current-experience-record-date" type="date" min="2000-01-01">
+            </div>
+            <label for="current-experience">現在の累計経験値 <span class="unit-label">EXP</span></label><input id="current-experience" aria-describedby="current-experience-calendar-note" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1,256,696,670" maxlength="24"><div class="field-caption" id="derived-rank">累計経験値から現在のランクを計算します。</div><div class="field-caption" id="current-experience-calendar-note">入力を確定すると、選んだ設定に従ってカレンダーに記録します。</div></div>
           <p id="rank-hint" class="field-caption">ランク入力時は、そのランクに到達した時点の経験値で計算。</p>
           <div class="field target-experience-field"><label for="target-experience">目標累計経験値 <span class="unit-label">EXP</span></label><input id="target-experience" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3,500,000,000" maxlength="24" aria-describedby="target-experience-hint"><p id="target-experience-hint" class="field-caption">目標ランクと累計経験値のどちらからでも指定できます。</p></div>
           <div class="divider"></div>
