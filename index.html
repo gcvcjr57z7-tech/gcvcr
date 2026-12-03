@@ -14,6 +14,32 @@
   <meta name="apple-mobile-web-app-title" content="ランクプランナー">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs?v=overview-2"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = '↑ このサイトを共有';
+  b.style.cssText = 'display:block;width:100%;max-width:420px;margin:16px auto 24px;padding:15px;background:#2563eb;color:white;border:0;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer';
+  b.onclick = async () => {
+    const url = 'https://gcvcjr57z7-tech.github.io/gcvcr/';
+    if (navigator.share) {
+      try {
+        await navigator.share({title:'モンスト ランクプランナー',url});
+        return;
+      } catch(e) {
+        if(e.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      alert('URLをコピーしました');
+    } catch(e) {
+      prompt('URLをコピーしてください',url);
+    }
+  };
+  document.querySelector('.site-footer').after(b);
+});
+</script>
 </head>
 <body>
   <svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
