@@ -1,5 +1,5 @@
 const cachePrefix = 'monst-rank-planner-offline-';
-const cacheName = cachePrefix + 'v5';
+const cacheName = cachePrefix + 'v6';
 const scope = self.registration.scope;
 const home = new URL('index.html', scope).href;
 const files = [
